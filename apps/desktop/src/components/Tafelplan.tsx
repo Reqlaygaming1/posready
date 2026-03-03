@@ -119,7 +119,7 @@ export default function Tafelplan(props: { onGoOrders?: () => void; onOpenTable?
     socket.emit("join", { venueId: "default" });
 
     const onEvent = (evt: any) => {
-      if (evt?.type !== "ticket.summary") return;
+      if (evt?.type !== "ticket.summary" && evt?.type !== "table.updated") return;
       const e = evt as TicketSummaryEvt;
       const pos = layout[e.table_id] ?? { x: 50, y: 50 };
 

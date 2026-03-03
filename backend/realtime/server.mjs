@@ -148,6 +148,7 @@ const httpServer = createServer(async (req, res) => {
       try {
         // ensure table exists
         await client.query("insert into tables (id, area, status) values ($1,'Restaurant','active') on conflict (id) do nothing", [tableId]);
+        await client.query("update tables set status='active', updated_at=now() where id=$1", [tableId]);
 
         // ensure open ticket exists
         const { rows: trows } = await client.query(
@@ -157,6 +158,7 @@ const httpServer = createServer(async (req, res) => {
         if (!trows[0]?.id) {
           await client.query("insert into tickets (table_id, status, opened_at) values ($1,'open', now())", [tableId]);
         }
+        await client.query("update tables set status='active', updated_at=now() where id=$1", [tableId]);
 
         const { ticket, lines, total_amount } = await getOpenTicketSummary(client, tableId);
         return sendJson(res, 200, { ok: true, ticket: { ...ticket, total_amount }, lines });
@@ -182,6 +184,7 @@ const httpServer = createServer(async (req, res) => {
         await client.query("begin");
 
         await client.query("insert into tables (id, area, status) values ($1,'Restaurant','active') on conflict (id) do nothing", [tableId]);
+        await client.query("update tables set status='active', updated_at=now() where id=$1", [tableId]);
 
         const { rows: trows } = await client.query(
           "select id from tickets where table_id=$1 and status='open' order by opened_at desc limit 1",
@@ -227,6 +230,7 @@ const httpServer = createServer(async (req, res) => {
         await client.query("begin");
 
         await client.query("insert into tables (id, area, status) values ($1,'Restaurant','active') on conflict (id) do nothing", [tableId]);
+        await client.query("update tables set status='active', updated_at=now() where id=$1", [tableId]);
 
         const { rows: trows } = await client.query(
           "select id from tickets where table_id=$1 and status='open' order by opened_at desc limit 1",
@@ -469,6 +473,56 @@ if (req.method === "POST" && req.url === "/ticket/line/note") {
 
   const { rowCount } = await pool.query("update ticket_lines set note=$2 where id=$1", [lineId, note]);
   if (!rowCount) return sendJson(res, 404, { ok:false, error:"line not found" });
+  return sendJson(res, 200, { ok:true });
+}
+
+// ✅ Payments
+// GET /ticket/payment-status?ticket_id=123
+if (req.method === "GET" && req.url.startsWith("/ticket/payment-status")) {
+  const url = new URL(req.url, "http://localhost");
+  const ticketId = Number(url.searchParams.get("ticket_id"));
+  if (!Number.isFinite(ticketId)) return sendJson(res, 400, { ok:false, error:"ticket_id required" });
+
+  const { rows: totalRows } = await pool.query(
+    "select coalesce(sum(qty*unit_price),0)::numeric(10,2) as total from ticket_lines where ticket_id=$1",
+    [ticketId]
+  );
+  const { rows: paidRows } = await pool.query(
+    "select coalesce(sum(amount),0)::numeric(10,2) as paid from payments where ticket_id=$1",
+    [ticketId]
+  );
+  const total = Number(totalRows[0]?.total ?? 0);
+  const paid = Number(paidRows[0]?.paid ?? 0);
+  const remaining = Math.max(0, Math.round((total - paid) * 100) / 100);
+
+  return sendJson(res, 200, { ok:true, ticket_id: ticketId, total, paid, remaining });
+}
+
+// POST /ticket/pay { ticket_id, method, amount }
+if (req.method === "POST" && req.url === "/ticket/pay") {
+  const body = await readBodyJson(req);
+  const ticketId = Number(body.ticket_id);
+  const method = String(body.method ?? "cash");
+  const amount = Number(body.amount ?? 0);
+
+  if (!Number.isFinite(ticketId)) return sendJson(res, 400, { ok:false, error:"ticket_id required" });
+  if (!Number.isFinite(amount) || amount <= 0) return sendJson(res, 400, { ok:false, error:"amount must be > 0" });
+
+  await pool.query(
+    "insert into payments (ticket_id, method, amount) values ($1,$2,$3)",
+    [ticketId, method, amount]
+  );
+
+  return sendJson(res, 200, { ok:true });
+}
+
+// POST /ticket/close { ticket_id }
+if (req.method === "POST" && req.url === "/ticket/close") {
+  const body = await readBodyJson(req);
+  const ticketId = Number(body.ticket_id);
+  if (!Number.isFinite(ticketId)) return sendJson(res, 400, { ok:false, error:"ticket_id required" });
+
+  await pool.query("update tickets set status='closed' where id=$1", [ticketId]);
   return sendJson(res, 200, { ok:true });
 }
 

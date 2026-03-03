@@ -38,3 +38,11 @@ Tabs in the UI.
 
 ### `products`
 Products shown as tiles in the orderscreen.
+
+## Payments (v19)
+
+### `payments`
+Stores payments per ticket (method + amount). Trigger closes ticket when paid >= total.
+
+## Table status updates (v20)
+When tickets.status changes to open/closed, a DB trigger updates tables.status and emits NOTIFY events.

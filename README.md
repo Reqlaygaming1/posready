@@ -65,3 +65,20 @@ npm run db:migrate
 ```bash
 npm run db:migrate
 ```
+
+## v19 (Payments)
+- Click **Betaal Nu** → payment modal
+- Cash/Kaart/Bancontact pay remaining
+- Deelbetaling supported
+- Run migrations:
+```bash
+npm run db:migrate
+```
+
+## v20 (Full cycle)
+- Paying closes ticket (when paid >= total)
+- Closing ticket sets table back to idle and updates tableplan realtime
+- Run migrations:
+```bash
+npm run db:migrate
+```

@@ -43,6 +43,8 @@ export default function OrderScreen(props: { tableId: number; onGoTables?: () =>
   const [ticket, setTicket] = useState<Ticket | null>(null);
   const [lines, setLines] = useState<Line[]>([]);
   const [selectedLineId, setSelectedLineId] = useState<string | null>(null);
+  const [showPay, setShowPay] = useState(false);
+  const [payStatus, setPayStatus] = useState<{ total:number; paid:number; remaining:number } | null>(null);
 
   const [products, setProducts] = useState<Product[]>([]);
 async function fetchCatalog() {
@@ -67,6 +69,13 @@ async function fetchCatalog() {
     .filter(p => p.category === activeCat)
     .filter(p => p.name.toLowerCase().includes(search.toLowerCase()));
 
+  async function fetchPayStatus(ticketId: number) {
+    const res = await fetch(`http://localhost:4000/ticket/payment-status?ticket_id=${encodeURIComponent(String(ticketId))}`);
+    const json = await res.json();
+    if (!json?.ok) return;
+    setPayStatus({ total: Number(json.total), paid: Number(json.paid), remaining: Number(json.remaining) });
+  }
+
   async function fetchTicket() {
     const res = await fetch(`http://localhost:4000/ticket/by-table?table_id=${encodeURIComponent(String(props.tableId))}`);
     const json = await res.json();
@@ -76,6 +85,8 @@ async function fetchCatalog() {
     const l: TicketLineRow[] = json.lines ?? [];
 
     setTicket(t ?? null);
+    if (t?.id) fetchPayStatus(Number(t.id)).catch(() => {});
+
     setLines(l.map(r => ({
       id: String(r.id),
       name: r.product_name,
@@ -83,6 +94,9 @@ async function fetchCatalog() {
       qty: Number(r.qty),
       noteLines: r.note ? String(r.note).split("\n").filter(Boolean) : undefined
     })));
+
+    // refresh pay status after lines update
+    if (t?.id) fetchPayStatus(Number(t.id)).catch(() => {});
   }
 
   useEffect(() => {
@@ -112,6 +126,10 @@ async function fetchCatalog() {
   const vat = 0; // later: BTW per productgroep
   const total = Math.round((subtotal + vat) * 100) / 100;
 
+  // v20.1: robust amount to pay (avoid stale payStatus.remaining)
+  const paidLocal = payStatus?.paid ?? 0;
+  const amountToPay = Math.max(0, Math.round((total - paidLocal) * 100) / 100);
+
   async function lineInc(lineId: string) {
     await fetch("http://localhost:4000/ticket/line/inc", {
       method: "POST",
@@ -139,6 +157,16 @@ async function fetchCatalog() {
       body: JSON.stringify({ line_id: Number(lineId) })
     });
     setSelectedLineId((cur) => (cur === lineId ? null : cur));
+    fetchTicket().catch(() => {});
+  }
+
+  async function pay(method: "cash"|"card"|"bancontact", amount: number) {
+    if (!ticket?.id) return;
+    await fetch("http://localhost:4000/ticket/pay", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ticket_id: ticket.id, method, amount })
+    });
     fetchTicket().catch(() => {});
   }
 
@@ -306,9 +334,39 @@ async function fetchCatalog() {
           <div className="ticketActions">
             <button className="btnGhost">Hold</button>
             <button className="btnGhost">Print</button>
-            <button className="btnPay">Betaal Nu</button>
+            <button className="btnPay" onClick={() => { if (ticket?.id) fetchPayStatus(Number(ticket.id)).catch(() => {}); setShowPay(true); }}>Betaal Nu</button>
           </div>
         </div>
+
+{showPay ? (
+  <div className="payModalOverlay" onClick={() => setShowPay(false)}>
+    <div className="payModal" onClick={(e) => e.stopPropagation()}>
+      <div className="payTitle">Afrekenen</div>
+      <div className="paySub">
+        <div><span className="muted">Totaal</span> € {formatMoney(total)}</div>
+        <div><span className="muted">Betaald</span> € {formatMoney(payStatus?.paid ?? 0)}</div>
+        <div className="payRemain"><span className="muted">Nog</span> € {formatMoney(amountToPay)}</div>
+      </div>
+
+      <div className="payGrid">
+        <button className="payBtn" onClick={() => pay("cash", payStatus?.remaining ?? total)}>Cash</button>
+        <button className="payBtn" onClick={() => pay("card", payStatus?.remaining ?? total)}>Kaart</button>
+        <button className="payBtn" onClick={() => pay("bancontact", payStatus?.remaining ?? total)}>Bancontact</button>
+      </div>
+
+      <div className="payRow">
+        <button className="paySmall" onClick={() => {
+          const amt = window.prompt("Deelbetaling bedrag (€):", String(amountToPay));
+          if (amt == null) return;
+          const n = Number(amt.replace(",", "."));
+          if (!Number.isFinite(n) || n <= 0) return;
+          pay("cash", n);
+        }}>Deelbetaling</button>
+        <button className="paySmall ghost" onClick={() => setShowPay(false)}>Sluit</button>
+      </div>
+    </div>
+  </div>
+) : null}
       </aside>
     </div>
   );

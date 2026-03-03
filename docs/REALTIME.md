@@ -31,3 +31,10 @@
 - `POST /ticket/line/dec` { line_id }
 - `POST /ticket/line/remove` { line_id }
 - `POST /ticket/line/note` { line_id, note }
+
+## Payments (v19)
+- `POST /ticket/pay` { ticket_id, method, amount }
+- `GET /ticket/payment-status?ticket_id=...`
+
+## Table events (v20)
+- `table.updated` emitted when table status is changed by DB triggers.

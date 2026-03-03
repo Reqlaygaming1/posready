@@ -467,3 +467,69 @@
   background:rgba(255,60,60,.10);
   border-color:rgba(255,60,60,.25);
 }
+
+/* v19: payment modal */
+.payModalOverlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.55);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:50;
+}
+.payModal{
+  width:420px;
+  border-radius:16px;
+  border:1px solid rgba(255,255,255,.10);
+  background:rgba(12,14,18,.96);
+  box-shadow:0 18px 60px rgba(0,0,0,.55);
+  padding:16px;
+}
+.payTitle{
+  font-size:18px;
+  font-weight:900;
+  letter-spacing:.2px;
+  margin-bottom:8px;
+}
+.paySub{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  font-size:13px;
+  margin-bottom:14px;
+}
+.payRemain{
+  font-weight:900;
+}
+.payGrid{
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  gap:10px;
+  margin-bottom:12px;
+}
+.payBtn{
+  height:54px;
+  border-radius:14px;
+  border:1px solid rgba(255,255,255,.12);
+  background:rgba(255,255,255,.06);
+  color:rgba(255,255,255,.92);
+  font-weight:900;
+}
+.payRow{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+}
+.paySmall{
+  height:42px;
+  border-radius:12px;
+  border:1px solid rgba(255,255,255,.10);
+  background:rgba(255,255,255,.04);
+  color:rgba(255,255,255,.90);
+  font-weight:800;
+  padding:0 14px;
+}
+.paySmall.ghost{
+  background:transparent;
+}

@@ -1,5 +1,19 @@
 # Changelog
 
+## v20.1 (Payment buttons hotfix)
+- Fixed payment modal buttons (robust amount-to-pay + click handling)
+- Refresh payment status when opening modal and after line updates
+
+## v20 (Full cycle: close -> idle)
+- Ticket close sets table status to idle
+- Added tickets.status trigger emitting table.updated + ticket.summary
+- Tableplan refetches snapshot on table.updated
+
+## v19 (Payments + ticket close)
+- Added payments table + close trigger when paid >= total
+- Added endpoints: /ticket/pay, /ticket/payment-status, /ticket/close
+- Added payment modal (Cash/Kaart/Bancontact + partial)
+
 ## v18 (Ticket line controls)
 - Add +/-/remove controls for ticket lines
 - Notes per line (stored in ticket_lines.note)
