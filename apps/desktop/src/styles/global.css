@@ -1,0 +1,152 @@
+:root{
+  --bg: #0b0d10;
+  --panel: rgba(255,255,255,.04);
+  --panel2: rgba(255,255,255,.06);
+  --stroke: rgba(255,255,255,.08);
+  --text: rgba(255,255,255,.92);
+  --muted: rgba(255,255,255,.55);
+
+  --radius-xl: 18px;
+  --radius-lg: 14px;
+  --radius-md: 12px;
+
+  --shadow: 0 14px 40px rgba(0,0,0,.55);
+  --shadow-soft: 0 8px 24px rgba(0,0,0,.35);
+
+  /* Defaults (auto) - will be overridden by preset data-attr below */
+  --pad: 22px;
+  --gap: 10px;
+  --sidebar-w: 290px;
+  --ticket-w: 520px;
+  --tile-gap: 16px;
+  --grid-cols: 3;
+  --tile-min: 180px;
+}
+
+/* Presets (force pixel-perfect widths/spacing per target) */
+:root[data-preset="1024x768"]{
+  --pad: 12px;
+  --gap: 10px;
+  --sidebar-w: 235px;
+  --ticket-w: 360px;
+  --tile-gap: 4px;
+  --grid-cols: 3;
+  --tile-size: 130px;
+  --tile-pad: 8px;
+  --tile-title: 18px;
+  --tile-price: 14px;
+}
+
+:root[data-preset="1366x768"]{
+  --pad: 14px;
+  --gap: 10px;
+  --sidebar-w: 255px;
+  --ticket-w: 430px;
+  --tile-gap: 5px;
+  --grid-cols: 4;
+  --tile-size: 145px;
+  --tile-pad: 8px;
+  --tile-title: 18px;
+  --tile-price: 14px;
+}
+
+:root[data-preset="1920x1080"]{
+  --pad: 18px;
+  --gap: 10px;
+  --sidebar-w: 290px;
+  --ticket-w: 540px;
+  --tile-gap: 6px;
+  --grid-cols: 5;
+  --tile-size: 160px;
+  --tile-pad: 8px;
+  --tile-title: 19px;
+  --tile-price: 14px;
+}
+
+*{ box-sizing:border-box; }
+html, body { height:100%; }
+body{
+  margin:0;
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+  background: radial-gradient(1200px 700px at 30% 20%, rgba(255,255,255,.06), transparent 60%),
+              radial-gradient(900px 600px at 80% 40%, rgba(255,255,255,.05), transparent 55%),
+              var(--bg);
+  color: var(--text);
+  overflow:hidden;
+}
+
+.topBar{
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 54px;
+  display:flex;
+  justify-content: space-between;
+  align-items:center;
+  padding: 0 14px;
+  background: rgba(10, 12, 15, .65);
+  border-bottom: 1px solid rgba(255,255,255,.06);
+  backdrop-filter: blur(10px);
+  z-index: 50;
+}
+
+.topBarLeft{
+  display:flex;
+  align-items:center;
+  gap: 10px;
+}
+
+.topBadge{
+  font-weight: 900;
+  letter-spacing: .02em;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.08);
+}
+
+.topHint{
+  color: rgba(255,255,255,.60);
+  font-weight: 650;
+  font-size: 13px;
+}
+
+.topBarRight{
+  display:flex;
+  align-items:center;
+  gap: 10px;
+}
+
+.topLabel{
+  color: rgba(255,255,255,.60);
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.topSelect{
+  height: 34px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,.10);
+  background: rgba(255,255,255,.05);
+  color: rgba(255,255,255,.85);
+  padding: 0 10px;
+  outline: none;
+  font-weight: 750;
+}
+
+.topBadgeBtn{
+  font-weight: 900;
+  letter-spacing: .02em;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(255,255,255,.05);
+  border: 1px solid rgba(255,255,255,.08);
+  color: rgba(255,255,255,.82);
+  cursor: pointer;
+}
+.topBadgeBtn.active{
+  background: rgba(255,255,255,.10);
+  color: rgba(255,255,255,.95);
+  border-color: rgba(255,255,255,.14);
+}

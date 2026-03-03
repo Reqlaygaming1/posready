@@ -1,0 +1,20 @@
+{
+  "name": "posready-enterprise",
+  "private": true,
+  "version": "0.14.0",
+  "scripts": {
+    "install:all": "npm --prefix apps/desktop install && npm --prefix backend/realtime install",
+    "dev:web": "npm --prefix apps/desktop run dev",
+    "dev:realtime": "npm --prefix backend/realtime run dev",
+    "dev:all": "concurrently -n web,rt -c auto \"npm run dev:web\" \"npm run dev:realtime\"",
+    "db:migrate": "node backend/realtime/migrate.mjs",
+    "db:status": "node backend/realtime/migrate.mjs --status"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.0"
+  },
+  "workspaces": [
+    "apps/*",
+    "backend/*"
+  ]
+}
