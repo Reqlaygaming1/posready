@@ -38,3 +38,7 @@
 
 ## Table events (v20)
 - `table.updated` emitted when table status is changed by DB triggers.
+
+## v21 event contracts
+Event names are centralized in `backend/realtime/src/events.mjs`.
+Keep payloads backward compatible; version major changes explicitly.

@@ -21,3 +21,10 @@
 ## Conventions
 - Events are versionable objects with `type` field (e.g. `ticket.summary`)
 - UI is *pixel-perfect*; avoid changing markup structure in the OrderScreen unless explicitly requested.
+
+
+## v21: Backend architecture
+- `backend/realtime/server.mjs` is now a thin composition root.
+- Route handlers live in `backend/realtime/src/routes/*`.
+- Business logic lives in `backend/realtime/src/domain/*`.
+- DB helpers in `backend/realtime/src/db/*`.

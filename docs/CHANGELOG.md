@@ -1,5 +1,14 @@
 # Changelog
 
+## v21.1 (Migration hotfix)
+- Fixed migration 17_ticket_close_table_idle.sql (drop/recreate functions to avoid parameter rename error)
+
+## v21 (Backend architecture refactor)
+- Refactored backend/realtime into src/{routes,domain,db}
+- Centralized event names (contract-first)
+- Added shared/types starter (not yet enforced)
+- No behavior changes (same endpoints)
+
 ## v20.1 (Payment buttons hotfix)
 - Fixed payment modal buttons (robust amount-to-pay + click handling)
 - Refresh payment status when opening modal and after line updates
