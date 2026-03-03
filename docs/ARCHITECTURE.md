@@ -28,3 +28,7 @@
 - Route handlers live in `backend/realtime/src/routes/*`.
 - Business logic lives in `backend/realtime/src/domain/*`.
 - DB helpers in `backend/realtime/src/db/*`.
+
+
+## v22: API validation
+Backend routes validate inputs with Zod and return consistent `{ok:false, code, message}` errors.

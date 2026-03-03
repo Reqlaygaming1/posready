@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import "./tafelplan.css";
 import { socket } from "../realtime/socket";
 
+
 type Area = "Restaurant" | "Terras" | "Private Dining";
 type TableStatus = "idle" | "active" | "warning" | "danger" | "info" | "dim";
 
@@ -39,8 +40,10 @@ type TicketSummaryEvt = {
   };
 };
 
-export default function Tafelplan(props: { onGoOrders?: () => void; onOpenTable?: (tableId: number) => void }) {
-  const [area, setArea] = useState<Area>("Restaurant");
+export default function Tafelplan({ onOpenTable }: { onOpenTable?: (tableId: number) => void }) {
+  
+  const onGoOrders = onOpenTable;
+const [area, setArea] = useState<Area>("Restaurant");
   const [selectedId, setSelectedId] = useState<number>(12);
 
   const layout = useMemo<Record<number, { x: number; y: number }>>(() => ({
@@ -167,7 +170,7 @@ export default function Tafelplan(props: { onGoOrders?: () => void; onOpenTable?
 
         <nav className="tp-nav">
           <SideItem icon="⌂" label="Tafelplan" active />
-          <SideItem icon="✉" label="Bestellingen" onClick={props.onGoOrders} />
+          <SideItem icon="✉" label="Bestellingen" onClick={onGoOrders} />
           <SideItem icon="▶" label="Afhalen" />
           <SideItem icon="🍽" label="Afhalen" />
           <div className="tp-divider" />
@@ -227,7 +230,7 @@ export default function Tafelplan(props: { onGoOrders?: () => void; onOpenTable?
           <div className="tp-sideAmount">€ {((selected?.amount ?? 0) as number).toFixed(2)}</div>
         </div>
 
-        <button className="tp-action primary" onClick={() => props.onOpenTable?.(selected?.id ?? 0)}>
+        <button className="tp-action primary" onClick={() => onOpenTable?.(selected?.id ?? 0)}>
           <span>Open order</span>
           <span className="tp-chev">›</span>
         </button>
@@ -243,11 +246,11 @@ export default function Tafelplan(props: { onGoOrders?: () => void; onOpenTable?
   );
 }
 
-function SideItem(props: { icon: string; label: string; active?: boolean; onClick?: () => void }) {
+function SideItem({ icon, label, active = false, onClick }: { icon: string; label: string; active?: boolean; onClick?: () => void }) {
   return (
-    <button className={"tp-navItem " + (props.active ? "active" : "")} onClick={props.onClick}>
-      <span className="tp-ic">{props.icon}</span>
-      <span className="tp-lbl">{props.label}</span>
+    <button className={"tp-navItem " + (active ? "active" : "")} onClick={onClick}>
+      <span className="tp-ic">{icon}</span>
+      <span className="tp-lbl">{label}</span>
     </button>
   );
 }

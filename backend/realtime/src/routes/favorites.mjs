@@ -1,20 +1,25 @@
-import { sendJson, badRequest } from "../http.mjs";
+import { sendJson, sendError } from "../http.mjs";
+import { z } from "zod";
+import { parseWith } from "../validate.mjs";
 import { readBodyJson } from "../http.mjs";
 import { listFavorites, toggleFavorite } from "../domain/favorites.mjs";
 
 export async function handleFavorites(req, res, ctx) {
-  if (req.method === "GET" && req.url === "/favorites") {
-    const favorites = await listFavorites(ctx.pool);
-    return sendJson(res, 200, { ok: true, favorites });
-  }
+  try {
+    if (req.method === "GET" && req.url === "/favorites") {
+      const favorites = await listFavorites(ctx.pool);
+      return sendJson(res, 200, { ok: true, favorites });
+    }
 
-  if (req.method === "POST" && req.url === "/favorites/toggle") {
-    const body = await readBodyJson(req);
-    const productId = Number(body.product_id);
-    if (!Number.isFinite(productId)) return badRequest(res, "product_id required");
-    const is_favorite = await toggleFavorite(ctx.pool, productId);
-    return sendJson(res, 200, { ok: true, is_favorite });
-  }
+    if (req.method === "POST" && req.url === "/favorites/toggle") {
+      const bodyRaw = await readBodyJson(req);
+      const body = parseWith(z.object({ product_id: z.coerce.number().int().positive() }), bodyRaw);
+      const is_favorite = await toggleFavorite(ctx.pool, body.product_id);
+      return sendJson(res, 200, { ok: true, is_favorite });
+    }
 
-  return false;
+    return false;
+  } catch (e) {
+    return sendError(res, e);
+  }
 }

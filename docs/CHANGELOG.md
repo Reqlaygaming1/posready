@@ -1,5 +1,76 @@
 # Changelog
 
+## v24.15 (Grid spacing + table 0 support)
+- Orderscreen: fixed product tile spacing (fixed-size grid columns to avoid large gaps)
+- Orderscreen: restored tile color classes (tile-mint/pink/lavender/steel)
+- Backend: allow table_id = 0 for /ticket/by-table and /ticket/add-line (demo mode)
+- Orderscreen: implemented right-click favorite toggle (/favorites/toggle)
+
+## v24.14 (Auto-scale + resolution presets)
+- Added automatic UI scaling based on window resolution (CSS var --ui-scale)
+- Automatically selects a layout preset (1024x768 / 1366x768 / 1920x1080) via :root[data-preset]
+
+## v24.13 (OrderScreen navigation hotfix)
+- OrderScreen: fixed runtime crash by wiring sidebar "Tafelplan" button to onBack instead of undefined props
+
+## v24.12 (Catalog + OrderScreen hotfix)
+- Fixed /catalog validation when query params are missing (null → undefined so Zod defaults apply)
+- OrderScreen: request /catalog with explicit mode+limit and removed leftover props.tableId references
+
+## v24.11 (UI hotfix)
+- Fixed Tafelplan SideItem: destructure props (icon/label/active/onClick) to stop runtime crashes
+
+## v24.10 (UI hotfix)
+- Added module-scope `active=false` fallback to prevent SideItem ReferenceError
+
+## v24.9 (UI hotfix)
+- Fixed Tafelplan SideItem crash: undefined `active` (added active prop default)
+
+## v24.8 (UI hotfix)
+- Fixed Tafelplan crash: undefined onGoOrders reference (alias to onOpenTable)
+
+## v24.7 (UI hotfix)
+- Fixed Tafelplan crash: removed undefined `props` reference and wired `onOpenTable` callback
+
+## v24.6 (Payments route hotfix)
+- Fixed payments route imports (use domain.pay) and restored original endpoints (/ticket/*)
+
+## v24.5 (Route syntax hotfix)
+- Fixed payments route try/catch syntax error
+
+## v24.4 (Route syntax hotfix)
+- Fixed tickets route try/catch syntax error
+
+## v24.3 (Route syntax hotfix)
+- Fixed favorites route duplicate variable declaration
+
+## v24.2 (Route syntax hotfix)
+- Fixed catalog route try/catch syntax error
+
+## v24.1 (KDS build hotfix)
+- Fixed snapshot route try/catch syntax
+- Fixed App.tsx view switch build error
+- Added clean navigation props between Tafelplan and OrderScreen
+
+## v24 (KDS minimal)
+- Added KDS queue (ticket_lines.kds_status/station/sent)
+- Added backend endpoints: /kds/queue, /kds/line/status, /kds/ticket/serve
+- Added Kitchen screen in desktop app
+
+## v23.1 (Test harness hotfix)
+- Fixed fake DB pool to always record client query calls (decLine tests)
+
+## v23 (Unit tests)
+- Added backend unit tests using node:test (domain + validation)
+- Added docs/TESTING.md
+- Added root scripts: test:backend
+
+## v22 (Validation + error codes)
+- Added Zod validation for API inputs
+- Consistent error shape: {ok:false, code, message, details}
+- Central sendError handler
+- Added docs/API_ERRORS.md
+
 ## v21.1 (Migration hotfix)
 - Fixed migration 17_ticket_close_table_idle.sql (drop/recreate functions to avoid parameter rename error)
 

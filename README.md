@@ -82,3 +82,22 @@ npm run db:migrate
 ```bash
 npm run db:migrate
 ```
+
+## v22 (API validation)
+See `docs/API_ERRORS.md` for error codes and response shape.
+
+## v23 (Tests)
+Run backend unit tests:
+```bash
+npm run test:backend
+```
+
+## v23.1
+- Test harness fix (client query call logging)
+
+## v24 (KDS)
+Switch to **Keuken** view to see the KDS queue.
+Run migrations:
+```bash
+npm run db:migrate
+```

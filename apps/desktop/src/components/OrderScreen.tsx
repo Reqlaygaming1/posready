@@ -37,7 +37,7 @@ type TicketLineRow = {
   unit_price: string | number;
 };
 
-export default function OrderScreen(props: { tableId: number; onGoTables?: () => void }) {
+export default function OrderScreen({ tableId, onBack }: { tableId: number; onBack?: () => void }) {
   const [activeCat, setActiveCat] = useState<Category>("Dranken");
   const [search, setSearch] = useState("");
   const [ticket, setTicket] = useState<Ticket | null>(null);
@@ -48,7 +48,8 @@ export default function OrderScreen(props: { tableId: number; onGoTables?: () =>
 
   const [products, setProducts] = useState<Product[]>([]);
 async function fetchCatalog() {
-  const res = await fetch("http://localhost:4000/catalog");
+  // Explicit params to keep API contract stable and cache-friendly
+  const res = await fetch("http://localhost:4000/catalog?mode=all&limit=200");
   const json = await res.json();
   if (!json?.ok) return;
 
@@ -77,7 +78,7 @@ async function fetchCatalog() {
   }
 
   async function fetchTicket() {
-    const res = await fetch(`http://localhost:4000/ticket/by-table?table_id=${encodeURIComponent(String(props.tableId))}`);
+    const res = await fetch(`http://localhost:4000/ticket/by-table?table_id=${encodeURIComponent(String(tableId))}`);
     const json = await res.json();
     if (!json?.ok) return;
 
@@ -105,14 +106,14 @@ async function fetchCatalog() {
 
   useEffect(() => {
     fetchTicket().catch(() => {});
-  }, [props.tableId]);
+  }, [tableId]);
 
   useEffect(() => {
     socket.emit("join", { venueId: "default" });
 
     const onEvent = (evt: any) => {
       if (evt?.type !== "ticket.summary") return;
-      if (Number(evt.table_id) !== Number(props.tableId)) return;
+      if (Number(evt.table_id) !== Number(tableId)) return;
       fetchTicket().catch(() => {});
     };
 
@@ -120,7 +121,7 @@ async function fetchCatalog() {
     return () => {
       socket.off("pos:event", onEvent);
     };
-  }, [props.tableId]);
+  }, [tableId]);
 
   const subtotal = lines.reduce((s, l) => s + l.price * l.qty, 0);
   const vat = 0; // later: BTW per productgroep
@@ -188,7 +189,7 @@ async function fetchCatalog() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        table_id: props.tableId,
+        table_id: tableId,
         product_id: p.id,
         product_name: p.name,
         qty: 1,
@@ -197,6 +198,17 @@ async function fetchCatalog() {
     });
     // optimistic refresh (and realtime will also update)
     fetchTicket().catch(() => {});
+  }
+
+  async function toggleFavorite(productId: string) {
+    // Optional UX: right-click to toggle favorite
+    await fetch("http://localhost:4000/favorites/toggle", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ product_id: Number(productId) })
+    });
+    // Refresh catalog so favorite mode stays consistent if used later
+    fetchCatalog().catch(() => {});
   }
 
   const minutesOpen = ticket?.opened_at ? minutesSince(ticket.opened_at) : null;
@@ -212,8 +224,8 @@ async function fetchCatalog() {
         </div>
 
         <nav className="sideNav">
-          <SideItem icon="⌂" label="Tafelplan" onClick={props.onGoTables} />
-          <SideItem icon="✉" label={`Bestellingen · Tafel ${props.tableId}`} active />
+          <SideItem icon="⌂" label="Tafelplan" onClick={onBack} />
+          <SideItem icon="✉" label={`Bestellingen · Tafel ${tableId}`} active />
           <SideItem icon="▶" label="Afhalen" />
           <SideItem icon="🍽" label="Afhalen" />
           <div className="sideDivider" />
@@ -248,7 +260,10 @@ async function fetchCatalog() {
 
         <div className="productGrid">
           {visibleProducts.map(p => (
-            <button key={p.id} className={"tile " + p.color} onClick={() => addProduct(p)}
+            <button
+              key={p.id}
+              className={`tile tile-${p.color}`}
+              onClick={() => addProduct(p)}
               onContextMenu={(e) => { e.preventDefault(); toggleFavorite(p.id); }}>
               <div className="tileTop">
                 <span className="tileBadge" />
@@ -266,7 +281,7 @@ async function fetchCatalog() {
       <aside className="pos-ticket">
         <div className="ticketHeader">
           <div>
-            <div className="ticketTitle">Tabel {props.tableId}</div>
+            <div className="ticketTitle">Tabel {tableId}</div>
             <div className="ticketSub">{minutesOpen == null ? "—" : `${minutesOpen} min`}</div>
           </div>
           <div className="ticketTotalTop">€ {formatMoney(total)}</div>

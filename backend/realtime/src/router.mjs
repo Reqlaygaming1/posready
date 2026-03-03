@@ -4,6 +4,7 @@ import { handleCatalog } from "./routes/catalog.mjs";
 import { handleFavorites } from "./routes/favorites.mjs";
 import { handleTickets } from "./routes/tickets.mjs";
 import { handlePayments } from "./routes/payments.mjs";
+import { handleKds } from "./routes/kds.mjs";
 
 const handlers = [
   handleSnapshot,
@@ -11,6 +12,7 @@ const handlers = [
   handleFavorites,
   handleTickets,
   handlePayments,
+  handleKds,
 ];
 
 export async function route(req, res, ctx) {

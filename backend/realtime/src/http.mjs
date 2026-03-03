@@ -43,3 +43,17 @@ export function allowOptions(req, res) {
   res.end();
   return true;
 }
+
+export function sendError(res, err) {
+  const code = err?.code ?? "INTERNAL_ERROR";
+  const message = err?.message ?? "Internal error";
+  const details = err?.details;
+
+  const status =
+    code === "VALIDATION_ERROR" ? 400 :
+    code === "NOT_FOUND" ? 404 :
+    code === "CONFLICT" ? 409 :
+    500;
+
+  return sendJson(res, status, { ok: false, code, message, details });
+}

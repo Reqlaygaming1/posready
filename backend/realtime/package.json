@@ -5,11 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "node server.mjs",
-    "migrate": "node migrate.mjs"
+    "migrate": "node migrate.mjs",
+    "test": "node --test",
+    "test:watch": "node --test --watch"
   },
   "dependencies": {
     "pg": "^8.12.0",
-    "posready-enterprise": "file:../..",
-    "socket.io": "^4.7.5"
+    "socket.io": "^4.7.5",
+    "zod": "^3.24.0"
   }
 }

@@ -1,0 +1,114 @@
+.kdsRoot{
+  height:100%;
+  display:flex;
+  flex-direction:column;
+  padding:14px;
+  background: radial-gradient(1100px 600px at 20% 15%, rgba(106,88,255,.18), transparent 55%),
+              radial-gradient(900px 520px at 85% 22%, rgba(0,255,200,.12), transparent 50%),
+              #0a0c10;
+  color:rgba(255,255,255,.92);
+}
+.kdsTop{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  margin-bottom:12px;
+}
+.kdsTitle{
+  font-size:20px;
+  font-weight:900;
+  letter-spacing:.2px;
+}
+.kdsControls{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.kdsLabel{ opacity:.7; font-weight:700; }
+.kdsSelect{
+  height:36px;
+  border-radius:10px;
+  border:1px solid rgba(255,255,255,.10);
+  background:rgba(255,255,255,.04);
+  color:rgba(255,255,255,.9);
+  padding:0 10px;
+}
+.kdsRefresh{
+  height:36px;
+  border-radius:10px;
+  border:1px solid rgba(255,255,255,.10);
+  background:rgba(255,255,255,.04);
+  color:rgba(255,255,255,.9);
+  font-weight:800;
+  padding:0 12px;
+}
+.kdsGrid{
+  flex:1;
+  display:grid;
+  grid-template-columns:repeat(3, minmax(0, 1fr));
+  gap:12px;
+  overflow:auto;
+  padding-bottom:14px;
+}
+.kdsCard{
+  border-radius:16px;
+  border:1px solid rgba(255,255,255,.10);
+  background:rgba(12,14,18,.88);
+  box-shadow:0 18px 60px rgba(0,0,0,.45);
+  overflow:hidden;
+}
+.kdsCardTop{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:10px 12px;
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.kdsTable{ font-weight:900; letter-spacing:.2px; }
+.kdsMeta{ display:flex; align-items:center; gap:10px; }
+.kdsAge{ opacity:.8; font-weight:800; }
+.kdsServe{
+  height:30px;
+  border-radius:10px;
+  border:1px solid rgba(255,255,255,.10);
+  background:rgba(255,255,255,.04);
+  color:rgba(255,255,255,.9);
+  font-weight:900;
+  padding:0 10px;
+}
+.kdsLines{ padding:10px; display:flex; flex-direction:column; gap:8px; }
+.kdsLine{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  border-radius:14px;
+  border:1px solid rgba(255,255,255,.10);
+  background:rgba(255,255,255,.04);
+  padding:10px;
+}
+.kdsLine.new{ box-shadow:0 0 0 1px rgba(0,255,200,.12) inset; }
+.kdsLine.in_progress{ box-shadow:0 0 0 1px rgba(255,200,0,.14) inset; }
+.kdsLine.ready{ box-shadow:0 0 0 1px rgba(120,200,255,.14) inset; }
+.kdsLineLeft{ display:flex; flex-direction:column; gap:4px; }
+.kdsLineName{ font-weight:900; }
+.kdsLineNote{ opacity:.75; font-size:12px; white-space:pre-wrap; }
+.kdsLineRight{ display:flex; align-items:center; gap:10px; }
+.kdsQty{ font-weight:900; opacity:.9; }
+.kdsBtns{ display:flex; gap:6px; }
+.kdsBtn{
+  height:30px;
+  border-radius:10px;
+  border:1px solid rgba(255,255,255,.10);
+  background:rgba(255,255,255,.04);
+  color:rgba(255,255,255,.92);
+  font-weight:900;
+  padding:0 10px;
+}
+.kdsBtn.ghost{ background:transparent; }
+@media (max-width: 1200px){
+  .kdsGrid{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 820px){
+  .kdsGrid{ grid-template-columns:1fr; }
+}

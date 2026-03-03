@@ -1,37 +1,48 @@
-import { sendJson, badRequest } from "../http.mjs";
-import { readBodyJson } from "../http.mjs";
+import { sendJson, sendError, readBodyJson } from "../http.mjs";
+import { z } from "zod";
+import { parseWith } from "../validate.mjs";
 import { paymentStatus, pay, closeTicket } from "../domain/payments.mjs";
 
 export async function handlePayments(req, res, ctx) {
-  // GET /ticket/payment-status?ticket_id=123
-  if (req.method === "GET" && req.url.startsWith("/ticket/payment-status")) {
-    const url = new URL(req.url, "http://localhost");
-    const ticketId = Number(url.searchParams.get("ticket_id"));
-    if (!Number.isFinite(ticketId)) return badRequest(res, "ticket_id required");
-    const status = await paymentStatus(ctx.pool, ticketId);
-    return sendJson(res, 200, { ok: true, ticket_id: ticketId, ...status });
+  try {
+    // GET /ticket/payment-status?ticket_id=123
+    if (req.method === "GET" && req.url.startsWith("/ticket/payment-status")) {
+      const url = new URL(req.url, "http://localhost");
+      const q = parseWith(z.object({ ticket_id: z.coerce.number().int().positive() }), {
+        ticket_id: url.searchParams.get("ticket_id"),
+      });
+
+      const status = await paymentStatus(ctx.pool, q.ticket_id);
+      return sendJson(res, 200, { ok: true, ticket_id: q.ticket_id, ...status });
+    }
+
+    // POST /ticket/pay { ticket_id, method, amount }
+    if (req.method === "POST" && req.url === "/ticket/pay") {
+      const bodyRaw = await readBodyJson(req);
+      const body = parseWith(
+        z.object({
+          ticket_id: z.coerce.number().int().positive(),
+          method: z.enum(["cash","card","bancontact","voucher","other"]).optional().default("cash"),
+          amount: z.coerce.number().positive(),
+        }),
+        bodyRaw
+      );
+
+      await pay(ctx.pool, { ticket_id: body.ticket_id, method: body.method, amount: body.amount });
+      return sendJson(res, 200, { ok: true });
+    }
+
+    // POST /ticket/close { ticket_id }
+    if (req.method === "POST" && req.url === "/ticket/close") {
+      const bodyRaw = await readBodyJson(req);
+      const body = parseWith(z.object({ ticket_id: z.coerce.number().int().positive() }), bodyRaw);
+
+      await closeTicket(ctx.pool, body.ticket_id);
+      return sendJson(res, 200, { ok: true });
+    }
+
+    return false;
+  } catch (e) {
+    return sendError(res, e);
   }
-
-  // POST /ticket/pay
-  if (req.method === "POST" && req.url === "/ticket/pay") {
-    const body = await readBodyJson(req);
-    const ticketId = Number(body.ticket_id);
-    const amount = Number(body.amount ?? 0);
-    if (!Number.isFinite(ticketId)) return badRequest(res, "ticket_id required");
-    if (!Number.isFinite(amount) || amount <= 0) return badRequest(res, "amount must be > 0");
-
-    await pay(ctx.pool, { ticket_id: ticketId, method: body.method, amount });
-    return sendJson(res, 200, { ok: true });
-  }
-
-  // POST /ticket/close
-  if (req.method === "POST" && req.url === "/ticket/close") {
-    const body = await readBodyJson(req);
-    const ticketId = Number(body.ticket_id);
-    if (!Number.isFinite(ticketId)) return badRequest(res, "ticket_id required");
-    await closeTicket(ctx.pool, ticketId);
-    return sendJson(res, 200, { ok: true });
-  }
-
-  return false;
 }

@@ -157,10 +157,11 @@
   min-height:0;
   overflow:auto;
   display:grid;
-  grid-template-columns: repeat(var(--grid-cols), 1fr);
+  /* POS grid: fixed tile size to avoid big gaps at wide resolutions */
+  grid-template-columns: repeat(var(--grid-cols), var(--tile-size));
   gap: var(--tile-gap);
   padding-right: 6px;
-  justify-items: start;
+  justify-content: start;
   align-content: start;
 }
 
@@ -168,8 +169,7 @@
 
 .tile{
   aspect-ratio: 1 / 1;
-  width: 100%;
-  max-width: var(--tile-size);
+  width: var(--tile-size);
   border: 1px solid rgba(255,255,255,.10);
   border-radius: 12px;
   padding: var(--tile-pad);

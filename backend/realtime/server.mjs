@@ -1,7 +1,7 @@
 import http from "http";
 import { Server as SocketIOServer } from "socket.io";
 import { createPool } from "./src/db/pool.mjs";
-import { allowOptions, sendJson } from "./src/http.mjs";
+import { allowOptions, sendJson, sendError } from "./src/http.mjs";
 import { route } from "./src/router.mjs";
 import { Events } from "./src/events.mjs";
 
@@ -29,7 +29,7 @@ const server = http.createServer(async (req, res) => {
     await route(req, res, { pool, io });
   } catch (e) {
     console.error("HTTP error:", e);
-    return sendJson(res, 500, { ok: false, error: String(e?.message ?? e) });
+    return sendError(res, e);
   }
 });
 
