@@ -437,3 +437,33 @@
   font-weight: 950;
   cursor:pointer;
 }
+
+/* v18: line selection + controls (minimal, POS-style) */
+.line.isSelected{
+  outline:1px solid rgba(255,255,255,.18);
+  background:rgba(255,255,255,.04);
+}
+.ticketLineActions{
+  display:flex;
+  gap:10px;
+  padding:10px 14px;
+  border-top:1px solid rgba(255,255,255,.08);
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.lbtn{
+  height:40px;
+  min-width:56px;
+  border-radius:12px;
+  border:1px solid rgba(255,255,255,.10);
+  background:rgba(255,255,255,.04);
+  color:rgba(255,255,255,.90);
+  font-weight:800;
+  letter-spacing:.2px;
+}
+.lbtn:disabled{
+  opacity:.35;
+}
+.lbtn.danger{
+  background:rgba(255,60,60,.10);
+  border-color:rgba(255,60,60,.25);
+}

@@ -42,24 +42,26 @@ export default function OrderScreen(props: { tableId: number; onGoTables?: () =>
   const [search, setSearch] = useState("");
   const [ticket, setTicket] = useState<Ticket | null>(null);
   const [lines, setLines] = useState<Line[]>([]);
+  const [selectedLineId, setSelectedLineId] = useState<string | null>(null);
 
-  const products = useMemo<Product[]>(() => ([
-    { id: "p1", name: "Jupiler", price: 3.0, color: "mint", hasOptions: true, category: "Dranken" },
-    { id: "p2", name: "Duvel", price: 4.5, color: "lavender", hasOptions: true, category: "Dranken" },
-    { id: "p3", name: "Merlot", price: 5.5, color: "steel", hasOptions: true, category: "Dranken" },
+  const [products, setProducts] = useState<Product[]>([]);
+async function fetchCatalog() {
+  const res = await fetch("http://localhost:4000/catalog");
+  const json = await res.json();
+  if (!json?.ok) return;
 
-    { id: "p4", name: "Steak", price: 26, color: "pink", hasOptions: true, category: "Hoofdgerecht" },
-    { id: "p5", name: "Steak Frites", price: 28, color: "pink", hasOptions: true, category: "Hoofdgerecht" },
-    { id: "p6", name: "Vispannetje", price: 21, color: "mint", hasOptions: true, category: "Hoofdgerecht" },
+  const prods = (json.products ?? []).map((p: any) => ({
+    id: String(p.id),
+    name: String(p.name),
+    price: Number(p.price),
+    color: (p.color ?? "mint") as Product["color"],
+    hasOptions: Boolean(p.has_options),
+    category: String(p.category) as Category
+  })) as Product[];
 
-    { id: "p7", name: "Gegrilde kip", price: 18.4, color: "steel", hasOptions: true, category: "Hoofdgerecht" },
-    { id: "p8", name: "Vegetarische", price: 17.5, color: "steel", hasOptions: true, category: "Hoofdgerecht" },
-    { id: "p9", name: "Lasagne", price: 19, color: "pink", hasOptions: true, category: "Hoofdgerecht" },
+  setProducts(prods);
+}
 
-    { id: "p10", name: "Dame Blanche", price: 8.5, color: "lavender", hasOptions: false, category: "Dessert" },
-    { id: "p11", name: "Tiramisu", price: 9.0, color: "mint", hasOptions: false, category: "Dessert" },
-    { id: "p12", name: "Soep van de dag", price: 7.0, color: "steel", hasOptions: true, category: "Voorgerecht" }
-  ]), []);
 
   const visibleProducts = products
     .filter(p => p.category === activeCat)
@@ -78,9 +80,14 @@ export default function OrderScreen(props: { tableId: number; onGoTables?: () =>
       id: String(r.id),
       name: r.product_name,
       price: Number(r.unit_price),
-      qty: Number(r.qty)
+      qty: Number(r.qty),
+      noteLines: r.note ? String(r.note).split("\n").filter(Boolean) : undefined
     })));
   }
+
+  useEffect(() => {
+    fetchCatalog().catch(() => {});
+  }, []);
 
   useEffect(() => {
     fetchTicket().catch(() => {});
@@ -105,12 +112,56 @@ export default function OrderScreen(props: { tableId: number; onGoTables?: () =>
   const vat = 0; // later: BTW per productgroep
   const total = Math.round((subtotal + vat) * 100) / 100;
 
+  async function lineInc(lineId: string) {
+    await fetch("http://localhost:4000/ticket/line/inc", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ line_id: Number(lineId) })
+    });
+    fetchTicket().catch(() => {});
+  }
+
+  async function lineDec(lineId: string) {
+    await fetch("http://localhost:4000/ticket/line/dec", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ line_id: Number(lineId) })
+    });
+    // If deleted, clear selection
+    setSelectedLineId((cur) => (cur === lineId ? null : cur));
+    fetchTicket().catch(() => {});
+  }
+
+  async function lineRemove(lineId: string) {
+    await fetch("http://localhost:4000/ticket/line/remove", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ line_id: Number(lineId) })
+    });
+    setSelectedLineId((cur) => (cur === lineId ? null : cur));
+    fetchTicket().catch(() => {});
+  }
+
+  async function lineNote(lineId: string) {
+    const current = lines.find(l => l.id === lineId);
+    const existing = current?.noteLines?.join("\n") ?? "";
+    const note = window.prompt("Opmerking (1 per lijn):", existing);
+    if (note == null) return;
+    await fetch("http://localhost:4000/ticket/line/note", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ line_id: Number(lineId), note })
+    });
+    fetchTicket().catch(() => {});
+  }
+
   async function addProduct(p: Product) {
     await fetch("http://localhost:4000/ticket/add-line", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         table_id: props.tableId,
+        product_id: p.id,
         product_name: p.name,
         qty: 1,
         unit_price: p.price
@@ -169,10 +220,12 @@ export default function OrderScreen(props: { tableId: number; onGoTables?: () =>
 
         <div className="productGrid">
           {visibleProducts.map(p => (
-            <button key={p.id} className={"tile " + p.color} onClick={() => addProduct(p)}>
+            <button key={p.id} className={"tile " + p.color} onClick={() => addProduct(p)}
+              onContextMenu={(e) => { e.preventDefault(); toggleFavorite(p.id); }}>
               <div className="tileTop">
                 <span className="tileBadge" />
                 {p.hasOptions ? <span className="tileHas">⋯</span> : <span />}
+                
               </div>
               <div className="tileName">{p.name}</div>
               <div className="tilePrice">€ {formatMoney(p.price)}</div>
@@ -206,7 +259,7 @@ export default function OrderScreen(props: { tableId: number; onGoTables?: () =>
 
         <div className="ticketList">
           {lines.map(l => (
-            <div key={l.id} className="line">
+            <div key={l.id} className={"line" + (selectedLineId === l.id ? " isSelected" : "")} onClick={() => setSelectedLineId(l.id)}>
               <div className="lineLeft">
                 <div className="qtyDot">{l.qty}</div>
                 <div className="lineText">
@@ -222,6 +275,13 @@ export default function OrderScreen(props: { tableId: number; onGoTables?: () =>
               <div className="linePrice">€ {formatMoney(l.price * l.qty)}</div>
             </div>
           ))}
+        </div>
+
+        <div className="ticketLineActions">
+          <button className="lbtn" disabled={!selectedLineId} onClick={() => selectedLineId && lineDec(selectedLineId)}>−</button>
+          <button className="lbtn" disabled={!selectedLineId} onClick={() => selectedLineId && lineInc(selectedLineId)}>+</button>
+          <button className="lbtn" disabled={!selectedLineId} onClick={() => selectedLineId && lineNote(selectedLineId)}>Note</button>
+          <button className="lbtn danger" disabled={!selectedLineId} onClick={() => selectedLineId && lineRemove(selectedLineId)}>×</button>
         </div>
 
         <div className="ticketTotals">

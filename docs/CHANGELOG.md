@@ -1,5 +1,25 @@
 # Changelog
 
+## v18 (Ticket line controls)
+- Add +/-/remove controls for ticket lines
+- Notes per line (stored in ticket_lines.note)
+- New endpoints: /ticket/line/inc, /dec, /remove, /note
+
+## v17.1 (Hotfix)
+- Restored orderscreen rendering (keeps v17 backend + migrations)
+- Temporarily disables Favorites/Top UI toggles (endpoints remain)
+
+## v17 (Favorites + Top)
+- Added favorites (DB): favorite_products + endpoints
+- Added ticket_lines.product_id to enable sales stats
+- /catalog supports mode=all|favorites|top
+- Orderscreen: All / ★ / Top toggles + right-click tile to favorite
+
+## v16 (Product catalog)
+- Added DB product catalog: vat_rates, product_categories, products
+- Added /catalog endpoint
+- Orderscreen tiles are DB-driven (keeps pixel-perfect layout)
+
 ## v15 (Repo tooling)
 - Added .gitignore, .editorconfig, .nvmrc
 - Added migration runner: `npm run db:migrate` (tracks applied files)

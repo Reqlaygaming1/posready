@@ -14,3 +14,20 @@
 ## Event types
 - `ticket.summary`
   - `{ type, table_id, ticket: { id, guests, opened_at, total_amount } | null }`
+
+## Catalog
+- `GET /catalog` — categories + products (DB-driven tiles)
+
+## Favorites
+- `GET /favorites`
+- `POST /favorites/toggle` { product_id }
+
+## Catalog modes
+- `GET /catalog?mode=favorites`
+- `GET /catalog?mode=top`
+
+## Ticket line controls (v18)
+- `POST /ticket/line/inc` { line_id }
+- `POST /ticket/line/dec` { line_id }
+- `POST /ticket/line/remove` { line_id }
+- `POST /ticket/line/note` { line_id, note }

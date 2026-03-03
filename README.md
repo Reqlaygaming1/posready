@@ -39,3 +39,29 @@ Check status:
 ```bash
 npm run db:status
 ```
+
+## Catalog (v16)
+After running migrations, products come from DB.
+Endpoint:
+- GET http://localhost:4000/catalog
+
+Run:
+```bash
+npm run db:migrate
+```
+
+## v17 (Favorites + Top)
+- Right-click a product tile to toggle favorite (★)
+- Use mode buttons: All / ★ / Top
+- Run migrations again:
+```bash
+npm run db:migrate
+```
+
+## v18 (Ticket line controls)
+- Click a line to select
+- Use buttons: − / + / Note / ×
+- Run migrations:
+```bash
+npm run db:migrate
+```

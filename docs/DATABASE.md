@@ -27,3 +27,14 @@ Order lines inside a ticket.
 ## Realtime notifications
 Triggers emit JSON to `pg_notify('pos_table_events', payload)`.
 The backend forwards that to Socket.IO.
+
+## Product catalog (v16)
+
+### `vat_rates`
+VAT rates used for pricing/tax.
+
+### `product_categories`
+Tabs in the UI.
+
+### `products`
+Products shown as tiles in the orderscreen.
